@@ -1,0 +1,188 @@
+// AHMED-RED-CARS — Site public
+// Schéma CALQUÉ sur l'application de gestion existante (même base Supabase).
+// Aucune table existante n'est modifiée. Seule une table ADDITIVE `Notification`
+// est ajoutée pour l'architecture de notifications du site.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// =================== Paramètres de l'agence ===================
+model AgencySettings {
+  id              String   @id @default("singleton")
+  name            String   @default("AHMED-RED-CARS")
+  address         String   @default("12 Bd Mohammed V, Casablanca")
+  city            String   @default("Casablanca")
+  phone           String   @default("+212 522 000 000")
+  email           String   @default("contact@ahmed-red-cars.ma")
+  ice             String   @default("00245789000047")
+  ifNumber        String   @default("40245789")
+  patente         String   @default("24578901")
+  rc              String   @default("245789")
+  logoUrl         String?
+  tvaRate         Float    @default(0.20)
+  updatedAt       DateTime @updatedAt
+}
+
+// =================== Utilisateurs (authentification gestion) ===================
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String
+  password      String
+  role          String   @default("agent")
+  active        Boolean  @default(true)
+  agency        String   @default("Casablanca")
+  lastLoginAt   DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// =================== Catégories de véhicules ===================
+model VehicleCategory {
+  id            String   @id @default(cuid())
+  name          String   @unique
+  description   String?
+  basePriceDay  Int
+  price3to6Days Int?
+  price7plusDays Int?
+  icon          String?
+  vehicles      Vehicle[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// =================== Véhicules ===================
+model Vehicle {
+  id              String   @id @default(cuid())
+  plate           String   @unique
+  brand           String
+  model           String
+  year            Int
+  color           String?
+  vin             String?
+  categoryId     String
+  category       VehicleCategory @relation(fields: [categoryId], references: [id])
+  fuelType        String
+  transmission    String
+  seats           Int      @default(5)
+  doors           Int      @default(5)
+  mileage         Int      @default(0)
+  status          String   @default("available")
+  imageUrl        String?
+  carteGriseExpiry    DateTime?
+  insuranceExpiry     DateTime?
+  technicalInspection DateTime?
+  vignetteExpiry      DateTime?
+  hasAdBlue           Boolean  @default(false)
+  lastAdBlueFillMileage Int?
+  nextAdBlueMileage   Int?
+  adBlueIntervalKm    Int?
+  purchaseDate    DateTime?
+  purchasePrice   Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  reservations    Reservation[]
+}
+
+// =================== Clients ===================
+model Client {
+  id              String   @id @default(cuid())
+  type            String   @default("individual")
+  firstName       String
+  lastName        String
+  companyName     String?
+  cin             String?
+  passportNumber  String?
+  licenseNumber   String?
+  licenseIssueDate DateTime?
+  licenseExpiryDate DateTime?
+  licenseCountry  String?  @default("Maroc")
+  phone           String
+  email           String?
+  address         String?
+  city            String?
+  nationality     String?  @default("Marocaine")
+  kycStatus       String   @default("pending")
+  blacklisted     Boolean  @default(false)
+  blacklistReason String?
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  reservations    Reservation[]
+}
+
+// =================== Réservations ===================
+model Reservation {
+  id              String   @id @default(cuid())
+  reference       String   @unique
+  vehicleId       String
+  vehicle         Vehicle  @relation(fields: [vehicleId], references: [id])
+  clientId        String
+  client          Client   @relation(fields: [clientId], references: [id])
+  startDate       DateTime
+  endDate         DateTime
+  actualStartDate DateTime?
+  actualEndDate   DateTime?
+  dailyPriceHT    Int
+  days            Int
+  subtotalHT      Int
+  tvaRate         Float    @default(0.20)
+  tvaAmount       Int
+  totalTTC        Int
+  depositAmount   Int      @default(0)
+  startMileage    Int?
+  endMileage      Int?
+  mileageLimit    Int?
+  status          String   @default("pending")
+  paymentMethod   String?
+  paymentStatus   String   @default("unpaid")
+  paidAmount      Int      @default(0)
+  checkoutNotes   String?
+  checkinNotes    String?
+  options         String?
+  clientSignature String?
+  signedAt        DateTime?
+  ownerSignature  String?
+  ownerSignedAt   DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+// =================== Journal d'audit ===================
+model AuditLog {
+  id          String   @id @default(cuid())
+  userId      String?
+  userEmail   String?
+  userName    String?
+  action      String
+  entity      String
+  entityId    String?
+  entityLabel String?
+  details     String?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+}
+
+// =================== Notifications (ADDITIF — site public) ===================
+model Notification {
+  id            String   @id @default(cuid())
+  type          String   @default("reservation_new") // reservation_new | reservation_status | contact
+  title         String
+  message       String
+  reservationId String?
+  reference     String?
+  vehicleLabel  String?
+  status        String   @default("unread") // unread | read
+  meta          String?  // JSON
+  createdAt     DateTime @default(now())
+  readAt        DateTime?
+}

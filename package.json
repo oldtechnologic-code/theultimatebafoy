@@ -1,0 +1,35 @@
+{
+  "name": "ahmed-red-cars-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site public Premium pour l'agence de location de voitures AHMED-RED-CARS — connecté à la base Supabase existante",
+  "scripts": {
+    "dev": "next dev -p 3000 2>&1 | tee dev.log",
+    "build": "next build",
+    "start": "next start -p 3000 2>&1 | tee server.log",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@fontsource/tajawal": "^5.3.0",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.1.0",
+    "framer-motion": "^12.23.2",
+    "lucide-react": "^0.525.0",
+    "next": "^15.5.4",
+    "pg": "^8.13.1",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwind-merge": "^3.3.1",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^22.15.0",
+    "@types/pg": "^8.11.10",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.8.0"
+  }
+}
